@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { UserRole, User, Prescription, DispenseLog, Order } from '../types';
@@ -84,15 +83,15 @@ export const PatientDashboard: React.FC = () => {
   return (
     <Layout role={UserRole.PATIENT} userName={currentUser.name}>
       <div className="grid lg:grid-cols-12 gap-8">
+        {/* Left: Patient Profile & QR */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Health Vault Card */}
           <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100 text-center relative overflow-hidden group">
              <div className="absolute top-0 left-0 w-full h-2 bg-emerald-500/20"></div>
              <div className="inline-block p-6 bg-slate-50 rounded-[2.5rem] mb-6 shadow-inner border border-slate-100">
                <QRCode value={currentUser.id} size={180} />
              </div>
              <h3 className="text-3xl font-black text-slate-900 tracking-tight">{currentUser.name}</h3>
-             <p className="text-slate-400 font-mono text-[10px] mt-2 uppercase tracking-[0.3em] font-bold">Clinical Vault ID: {currentUser.id}</p>
+             <p className="text-slate-400 font-mono text-[10px] mt-2 uppercase tracking-[0.3em] font-bold">Health Vault: {currentUser.id}</p>
              
              <div className="flex gap-2 mt-8">
                <button onClick={() => window.print()} className="flex-1 bg-emerald-600 text-white py-3.5 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100 text-xs uppercase tracking-wider">
@@ -159,6 +158,9 @@ export const PatientDashboard: React.FC = () => {
                      </p>
                    </div>
                  </div>
+                 <div className="text-[9px] text-emerald-700 font-black bg-emerald-100/50 px-3 py-2 rounded-xl flex items-center gap-2 border border-emerald-200/50">
+                   <ClipboardCheck size={14} /> ACCESS GRANTED VIA CAREGIVER PHONE
+                 </div>
                </div>
              ) : (
                <div className="space-y-4">
@@ -177,7 +179,7 @@ export const PatientDashboard: React.FC = () => {
         <div className="lg:col-span-8 space-y-6">
           <div className="bg-white rounded-[2.5rem] p-10 shadow-sm border border-slate-100">
             <h3 className="font-black text-3xl text-slate-900 mb-10 flex items-center gap-3 tracking-tight">
-              <History className="text-emerald-600" /> Clinical Health Timeline
+              <History className="text-emerald-600" /> Digital Health Timeline
             </h3>
             
             <div className="space-y-12 relative before:content-[''] before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-100">
@@ -205,20 +207,26 @@ export const PatientDashboard: React.FC = () => {
                         )}
                         <span className="bg-white text-slate-400 text-[10px] px-4 py-1.5 rounded-xl font-black uppercase tracking-widest border border-slate-100 shadow-sm">Verified</span>
                       </div>
+                      <div className="flex gap-2">
+                        {pres.isEmergency && (
+                          <span className="bg-red-100 text-red-700 text-[10px] px-4 py-1.5 rounded-xl font-black uppercase tracking-widest border border-red-200">EMERGENCY PROTOCOL</span>
+                        )}
+                        <span className="bg-white text-slate-400 text-[10px] px-4 py-1.5 rounded-xl font-black uppercase tracking-widest border border-slate-100 shadow-sm">Vault Record</span>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {pres.medicines.map((m, i) => {
                         const dispenseLog = logs.find(l => l.prescriptionId === pres.id && l.medicineName === m.name);
                         return (
-                          <div key={i} className="flex flex-col bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:border-emerald-200 transition-colors">
+                          <div key={i} className="flex flex-col bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:border-emerald-200 transition-colors group/med">
                             <div className="flex items-center gap-4 mb-4">
-                              <div className={`p-3 rounded-2xl ${m.status === 'DISPENSED' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-400'}`}>
+                              <div className={`p-3 rounded-2xl transition-all ${m.status === 'DISPENSED' ? 'bg-emerald-50 text-emerald-600' : 'bg-orange-50 text-orange-400 group-hover/med:bg-orange-100'}`}>
                                 <Pill size={24} />
                               </div>
                               <div className="flex-1">
                                 <p className="text-lg font-black text-slate-900 leading-none">{m.name}</p>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1.5 uppercase tracking-tight">{m.brand} • {m.mrg}-{m.aft}-{m.nyt}</p>
+                                <p className="text-[10px] text-slate-400 font-bold mt-1.5 uppercase tracking-tight">{m.brand} • {m.dosage}</p>
                               </div>
                             </div>
                             
@@ -239,6 +247,11 @@ export const PatientDashboard: React.FC = () => {
                                  </div>
                                )}
                                {m.status === 'DISPENSED' && <ClipboardCheck size={18} className="text-emerald-500" />}
+                               {m.status === 'DISPENSED' && (
+                                 <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                   <ClipboardCheck size={18} />
+                                 </div>
+                               )}
                             </div>
                           </div>
                         );
@@ -249,8 +262,12 @@ export const PatientDashboard: React.FC = () => {
               ))}
 
               {history.length === 0 && (
-                <div className="text-center py-24 bg-slate-50/50 rounded-[3rem] border-2 border-dashed border-slate-100">
-                  <p className="font-black text-slate-400 uppercase tracking-widest">No clinical timeline found</p>
+                <div className="text-center py-24 bg-slate-50/50 rounded-[3rem] border-2 border-dashed border-slate-100 ml-4 animate-in fade-in duration-1000">
+                  <div className="p-8 bg-white inline-block rounded-full mb-6 shadow-xl shadow-slate-200/50 text-slate-100">
+                    <History size={64} strokeWidth={1} />
+                  </div>
+                  <h4 className="text-xl font-black text-slate-600 tracking-tight">Health History Empty</h4>
+                  <p className="text-sm text-slate-400 mt-2 max-w-xs mx-auto font-medium">Your digital records will appear here automatically after your first clinic visit.</p>
                 </div>
               )}
             </div>

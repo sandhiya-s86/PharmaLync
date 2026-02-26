@@ -1,4 +1,3 @@
-
 export enum UserRole {
   ADMIN = 'ADMIN',
   DOCTOR = 'DOCTOR',
@@ -82,7 +81,6 @@ export interface DispenseLog {
   quantity: number;
   timestamp: string;
   isEmergency: boolean;
-  orderId?: string;
 }
 
 export interface MedicineInfo {

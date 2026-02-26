@@ -1,4 +1,3 @@
-
 import { User, UserRole, VerificationStatus, Prescription, DispenseLog, Order, EmergencyLog } from './types';
 
 const INITIAL_USERS: User[] = [
@@ -58,6 +57,7 @@ class DBStore {
     return this.users.find(u => u.phone === phone);
   }
 
+  // Redirect caregiver phone to associated patient
   getPatientByPhoneOrCaregiverPhone(phone: string): User | undefined {
     return this.users.find(u => 
       u.role === UserRole.PATIENT && (u.phone === phone || u.caregiverPhone === phone)
@@ -84,6 +84,7 @@ class DBStore {
   }
 
   findOrCreatePatient(phone: string): User {
+    // First check if this is an existing patient or caregiver number
     let user = this.getPatientByPhoneOrCaregiverPhone(phone);
     if (!user) {
       user = {
@@ -148,7 +149,7 @@ class DBStore {
         med.status = 'DISPENSED';
       }
     }
-    
+
     // If it was an online order, mark it as processed
     if (log.orderId) {
       const order = this.orders.find(o => o.id === log.orderId);
@@ -182,6 +183,10 @@ class DBStore {
 
   getEmergencyLogs() {
     return this.emergencyLogs;
+  }
+
+  getDispenseLogsByPrescription(prescriptionId: string) {
+    return this.dispenseLogs.filter(l => l.prescriptionId === prescriptionId);
   }
 }
 

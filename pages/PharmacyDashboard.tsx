@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { UserRole, User, Prescription, MedicineInfo, DispenseLog, Order } from '../types';
@@ -60,11 +59,12 @@ export const PharmacyDashboard: React.FC = () => {
       refreshPatientPrescriptions(patient.id);
       setShowConsentModal(false);
       setConsentData({ phone: '', otp: '' });
-      
       if (isEmergencyMode) {
         setEmergencyStartTime(Date.now());
         logEmergency(patient.id);
       }
+    } else {
+      alert("Patient lookup failed.");
     }
   };
 
@@ -179,15 +179,13 @@ export const PharmacyDashboard: React.FC = () => {
               onClick={() => setShowConsentModal(true)}
               className={`w-full py-3.5 rounded-xl font-black shadow-lg mb-4 uppercase text-xs tracking-widest ${isEmergencyMode ? 'bg-red-600 text-white shadow-red-100' : 'bg-indigo-600 text-white shadow-indigo-100'}`}
             >
-              Verify Patient / Caregiver
+              {isEmergencyMode ? 'Emergency Patient Search' : 'Verify Patient / Caregiver'}
             </button>
-            
             <div className="flex items-center gap-4 text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mb-4">
               <div className="h-px bg-slate-100 flex-1"></div>
-              <span>Health QR (OTP Bypass)</span>
+              <span>QR Logic</span>
               <div className="h-px bg-slate-100 flex-1"></div>
             </div>
-            
             <button 
               onClick={() => setShowScanner('PATIENT')}
               className="w-full bg-slate-50 border border-slate-200 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-100 transition-all mb-4 text-slate-600"
@@ -238,6 +236,11 @@ export const PharmacyDashboard: React.FC = () => {
               <div className="bg-white/80 p-4 rounded-2xl shadow-sm border border-indigo-100">
                  <p className="font-black text-slate-900">{activePatient.name}</p>
                  <p className="text-xs text-indigo-700 font-bold opacity-75">{activePatient.phone}</p>
+                 {activePatient.caregiverName && (
+                   <p className="mt-2 pt-2 border-t border-indigo-50 text-[10px] text-slate-500 font-bold">
+                     Via Caregiver: {activePatient.caregiverName}
+                   </p>
+                 )}
               </div>
             </div>
           )}
@@ -301,6 +304,7 @@ export const PharmacyDashboard: React.FC = () => {
                           {pres.doctorName.charAt(0)}
                         </div>
                         <div>
+                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Clinic Source</p>
                           <h4 className="font-black text-slate-900 text-lg">Dr. {pres.doctorName}</h4>
                           <p className="text-xs font-bold text-slate-400 mt-0.5">{new Date(pres.date).toLocaleString()}</p>
                         </div>
@@ -340,6 +344,12 @@ export const PharmacyDashboard: React.FC = () => {
                     </div>
                   </div>
                 ))}
+                {prescriptions.length === 0 && (
+                  <div className="h-64 bg-slate-50/50 rounded-[2rem] border-2 border-dashed flex flex-col items-center justify-center text-slate-400">
+                    <Info size={40} className="mb-3 opacity-20" />
+                    <p className="font-bold">No clinical prescriptions found for this profile.</p>
+                  </div>
+                )}
               </div>
            ) : (
              <div className="h-96 bg-slate-50/50 rounded-[2.5rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center p-12">
@@ -375,12 +385,12 @@ export const PharmacyDashboard: React.FC = () => {
                    </div>
                  )}
                  {isEmergencyMode && (
-                    <div className="p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-[10px] font-black uppercase text-center flex items-center gap-2 justify-center">
-                      <ShieldAlert size={14} /> Emergency Protocol Active
+                    <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-red-700 text-[10px] font-black uppercase text-center">
+                      Emergency Mode Active - Bypassing OTP
                     </div>
                  )}
-                 <button onClick={handleVerifyConsent} className={`w-full text-white py-4 rounded-2xl font-black shadow-xl uppercase tracking-widest text-sm mt-4 ${isEmergencyMode ? 'bg-red-600 shadow-red-200' : 'bg-indigo-600 shadow-indigo-100'}`}>
-                   {isEmergencyMode ? 'Execute Emergency Access' : 'Authorize Patient Lookup'}
+                 <button onClick={handleVerifyConsent} className={`w-full text-white py-4 rounded-2xl font-black shadow-xl uppercase tracking-widest text-sm mt-4 ${isEmergencyMode ? 'bg-red-600 shadow-red-100' : 'bg-indigo-600 shadow-indigo-100'}`}>
+                   {isEmergencyMode ? 'Direct Patient Lookup' : 'Authorize Access'}
                  </button>
               </div>
            </div>
